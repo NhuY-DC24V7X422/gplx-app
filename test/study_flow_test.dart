@@ -32,7 +32,7 @@ Future<void> pumpUntilFound(WidgetTester tester, String text) async {
   fail('Không thấy "$text" sau 5 giây. Đang hiện: $shown');
 }
 
-const rulesTopic = 'Khái niệm và quy tắc giao thông đường bộ';
+const rulesTopic = 'Quy định chung và quy tắc giao thông đường bộ';
 
 // Mở app (đã qua màn hình thiết lập, hạng A1), sang tab Học, chờ thấy danh sách chủ đề.
 Future<AppDatabase> openStudyTab(WidgetTester tester) async {
@@ -157,7 +157,7 @@ void main() {
         if (q.categoryCode == 'RULES') q,
     ];
 
-    // icon danh sách ở thẻ chủ đề đầu tiên (Khái niệm và quy tắc giao thông)
+    // icon danh sách ở thẻ chủ đề đầu tiên (Quy định chung và quy tắc giao thông)
     await tester.tap(find.byTooltip('Xem danh sách câu').first);
     await pumpUntilFound(tester, 'Học tiếp');
     expect(find.text('Đã làm 0/${rules.length} câu'), findsOneWidget);

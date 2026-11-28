@@ -82,7 +82,7 @@ void main() {
     await pumpUntilFound(tester, 'Tiến độ theo chủ đề');
     expect(find.byType(LinearProgressIndicator), findsNWidgets(12));
     expect(
-      find.text('Khái niệm và quy tắc giao thông đường bộ'),
+      find.text('Quy định chung và quy tắc giao thông đường bộ'),
       findsOneWidget,
     );
     expect(find.textContaining('chưa đủ 10 lần trả lời'), findsOneWidget);
