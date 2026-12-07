@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/env.dart';
 import '../../app/providers.dart';
+import '../../core/notifications/reminder_service.dart';
 import '../../core/utils/vn_date.dart';
 import '../../data/repositories/settings_repository.dart';
 
@@ -99,7 +100,7 @@ class AccountScreen extends ConsumerWidget {
             subtitle: Text(
               settings.reminderTime == null
                   ? 'Đang tắt'
-                  : 'Lúc ${settings.reminderTime} mỗi ngày',
+                  : 'Lúc ${_withPartOfDay(settings.reminderTime!)} mỗi ngày',
             ),
             value: settings.reminderTime != null,
             onChanged: (on) => on
@@ -193,6 +194,8 @@ class AccountScreen extends ConsumerWidget {
         minute: int.parse(parts[1]),
       ),
       helpText: 'Chọn giờ nhắc học',
+      // mở sẵn ô gõ giờ: gõ 22:00 rõ ràng hơn bấm mặt đồng hồ (dễ nhầm 10 với 22)
+      initialEntryMode: TimePickerEntryMode.input,
       // luôn dùng kiểu 24 giờ (gõ 07 là 7 giờ sáng, không bị hiểu thành 7 giờ tối)
       builder: (context, child) => MediaQuery(
         data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
@@ -223,8 +226,18 @@ class AccountScreen extends ConsumerWidget {
     final mm = picked.minute.toString().padLeft(2, '0');
     await ref.read(settingsRepositoryProvider).setReminderTime('$hh:$mm');
     messenger.showSnackBar(
-      SnackBar(content: Text('Sẽ nhắc bạn lúc $hh:$mm mỗi ngày')),
+      SnackBar(
+        content: Text(
+          'Sẽ nhắc bạn lúc ${_withPartOfDay('$hh:$mm')} mỗi ngày',
+        ),
+      ),
     );
+  }
+
+  // '22:11' -> '22:11 (tối)'
+  String _withPartOfDay(String time) {
+    final hour = int.parse(time.split(':')[0]);
+    return '$time (${partOfDay(hour)})';
   }
 
   Future<void> _turnOffReminder(WidgetRef ref) async {

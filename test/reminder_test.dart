@@ -29,4 +29,12 @@ void main() {
     final next = nextReminderTime(now, 20, 0);
     expect(next, tz.TZDateTime(vn, 2026, 11, 29, 20, 0));
   });
+
+  test('buổi trong ngày hiện kèm giờ nhắc', () {
+    expect(partOfDay(7), 'sáng');
+    expect(partOfDay(10), 'sáng');
+    expect(partOfDay(12), 'trưa');
+    expect(partOfDay(15), 'chiều');
+    expect(partOfDay(22), 'tối');
+  });
 }

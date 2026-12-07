@@ -17,6 +17,14 @@ tz.TZDateTime nextReminderTime(tz.TZDateTime now, int hour, int minute) {
   return next;
 }
 
+// Buổi trong ngày, hiện kèm giờ nhắc cho dễ thấy chọn nhầm sáng/tối (vd 10:11 sáng)
+String partOfDay(int hour) {
+  if (hour < 11) return 'sáng';
+  if (hour < 13) return 'trưa';
+  if (hour < 18) return 'chiều';
+  return 'tối';
+}
+
 // Nhắc học mỗi ngày bằng thông báo cục bộ:
 // chính điện thoại hẹn giờ và hiện thông báo nên không cần mạng.
 class ReminderService {
@@ -55,7 +63,28 @@ class ReminderService {
     final allowed = await android?.requestNotificationsPermission() ?? true;
     if (!allowed) return false;
 
-    await _plugin.cancel(id: _id); // xóa lịch cũ (nếu có) rồi đặt lịch mới
+    await _schedule(hour, minute);
+    return true;
+  }
+
+  // Đặt lại lịch nhắc khi mở app.
+  // Android xóa hết lịch hẹn của app khi bị "Buộc dừng" hoặc cài đè bản mới,
+  // nên mỗi lần mở app đặt lại cho chắc. Không hỏi quyền ở đây
+  // (chưa có quyền thì thôi, người dùng tự bật lại ở tab Cá nhân).
+  Future<void> restore(int hour, int minute) async {
+    await _init();
+    final android = _plugin
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
+    final allowed = await android?.areNotificationsEnabled() ?? true;
+    if (!allowed) return;
+    await _schedule(hour, minute);
+  }
+
+  // Xóa lịch cũ (nếu có) rồi đặt lịch mới lúc hour:minute mỗi ngày
+  Future<void> _schedule(int hour, int minute) async {
+    await _plugin.cancel(id: _id);
     await _plugin.zonedSchedule(
       id: _id,
       title: 'Đến giờ ôn thi rồi!',
@@ -80,7 +109,6 @@ class ReminderService {
       // chỉ so giờ và phút -> lặp lại mỗi ngày
       matchDateTimeComponents: DateTimeComponents.time,
     );
-    return true;
   }
 
   // Tắt nhắc học

@@ -35,6 +35,18 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
       await ref.read(updateCheckProvider)();
       final settings = await ref.read(settingsRepositoryProvider).load();
 
+      // Đang bật nhắc học thì đặt lại lịch (lịch có thể đã bị Android xóa).
+      // Lỗi thì bỏ qua, không chặn việc vào app.
+      final time = settings.reminderTime;
+      if (time != null) {
+        try {
+          final parts = time.split(':');
+          await ref
+              .read(reminderServiceProvider)
+              .restore(int.parse(parts[0]), int.parse(parts[1]));
+        } catch (_) {}
+      }
+
       // widget có thể đã bị đóng trong lúc chờ -> kiểm tra trước khi chuyển màn hình
       if (!mounted) return;
       context.go(settings.onboarded ? '/' : '/onboarding');
