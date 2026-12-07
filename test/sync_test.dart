@@ -33,8 +33,9 @@ void main() {
   SyncService fakeServer(
     int serverVersion,
     List<Map<String, dynamic>> questions,
-    List<String> calls,
-  ) {
+    List<String> calls, {
+    List<Map<String, dynamic>> signs = const [],
+  }) {
     final client = MockClient((request) async {
       calls.add('${request.url.path}?${request.url.query}');
       if (request.url.path.endsWith('/sync/manifest')) {
@@ -53,7 +54,7 @@ void main() {
               'licenseClasses': [],
               'categories': [],
               'questions': questions,
-              'trafficSigns': [],
+              'trafficSigns': signs,
               'penalties': [],
             },
           }),
@@ -110,5 +111,16 @@ void main() {
     final q = await catalog.questionById(edited['id'] as String);
     expect(q!.content, 'Nội dung đã sửa');
     expect(q.correctKey, edited['correctKey']);
+  });
+
+  test('chỉ sửa biển báo cũng tính là có dữ liệu mới', () async {
+    final calls = <String>[];
+    final before = await catalog.trafficSigns();
+    // trang quản trị ẩn 1 biển báo
+    final hidden = {'id': before.first.id, 'status': 'hidden', 'version': 2};
+    final n = await fakeServer(2, [], calls, signs: [hidden]).checkForUpdate();
+
+    expect(n, 1);
+    expect((await catalog.trafficSigns()).length, before.length - 1);
   });
 }

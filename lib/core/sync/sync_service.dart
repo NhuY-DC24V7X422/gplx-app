@@ -50,7 +50,7 @@ class SyncService {
   }
 
   // Hỏi máy chủ có dữ liệu mới không, có thì tải phần thay đổi về.
-  // Trả về số câu hỏi vừa cập nhật (0 = không có gì mới).
+  // Trả về số mục vừa cập nhật: câu hỏi + biển báo + mức phạt (0 = không có gì mới).
   // Mất mạng / máy chủ tắt thì ném lỗi -> nơi gọi tự bắt và bỏ qua.
   Future<int> checkForUpdate() async {
     final localVersion = await catalog.catalogVersion();
@@ -86,7 +86,9 @@ class SyncService {
         .toList();
     await progress?.replayQuestions(changedIds);
 
-    return questions.length;
+    final signs = bundle['trafficSigns'] as List? ?? [];
+    final penalties = bundle['penalties'] as List? ?? [];
+    return questions.length + signs.length + penalties.length;
   }
 }
 
