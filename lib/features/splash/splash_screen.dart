@@ -68,11 +68,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
-                Icons.directions_car_filled,
-                size: 72,
-                color: colors.onPrimary,
-              ),
+              // logo app (vẽ bằng tool/make_logo.py)
+              Image.asset('assets/logo/logo.png', width: 120, height: 120),
               const SizedBox(height: 16),
               Text(
                 'GPLX Pro',
