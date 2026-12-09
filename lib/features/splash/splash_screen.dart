@@ -68,7 +68,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // logo app (vẽ bằng tool/make_logo.py)
+              // logo app
               Image.asset('assets/logo/logo.png', width: 120, height: 120),
               const SizedBox(height: 16),
               Text(
