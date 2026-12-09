@@ -26,14 +26,14 @@ void main() {
 
   tearDown(() => db.close());
 
-  test('lần đầu mở app nạp được 56 câu từ gói đóng kèm', () async {
+  test('lần đầu mở app nạp được 600 câu từ gói đóng kèm', () async {
     expect(await catalog.catalogVersion(), 0); // chưa có gì
 
     final loaded = await sync.ensureBundledCatalog();
 
     expect(loaded, isTrue);
-    expect(await catalog.catalogVersion(), 1);
-    expect(await catalog.countQuestions(), 56);
+    expect(await catalog.catalogVersion(), 3);
+    expect(await catalog.countQuestions(), 600);
     expect((await catalog.categories()).length, 6);
     expect((await catalog.licenseClasses()).map((l) => l.code), [
       'A1',
@@ -45,19 +45,31 @@ void main() {
   test('mở app lần 2 thì không nạp lại', () async {
     await sync.ensureBundledCatalog();
     expect(await sync.ensureBundledCatalog(), isFalse);
-    expect(await catalog.countQuestions(), 56);
+    expect(await catalog.countQuestions(), 600);
   });
+
+  test(
+    'máy có dữ liệu cũ hơn gói đóng kèm (vừa cập nhật app) thì nạp lại',
+    () async {
+      // giả lập máy đang có dữ liệu version 1 của bản app cũ
+      await db.setMeta('catalogVersion', '1');
+
+      expect(await sync.ensureBundledCatalog(), isTrue);
+      expect(await catalog.catalogVersion(), 3);
+      expect(await catalog.countQuestions(), 600);
+    },
+  );
 
   test('câu hỏi đọc ra đúng dữ liệu (đáp án, ảnh, hạng bằng)', () async {
     await sync.ensureBundledCatalog();
 
-    // câu 34 trong gói mẫu là câu có ảnh biển báo
-    final q = await catalog.questionById('000000000000000000000022');
+    // câu 303 "Biển nào cấm máy kéo?" có ảnh 3 biển báo
+    final q = await catalog.questionById('00000000000000000000012f');
     expect(q, isNotNull);
-    expect(q!.number, 34);
-    expect(q.options.length, 3);
-    expect(q.correctKey, '1');
-    expect(q.imageRef, 'asset:images/q_34.png');
+    expect(q!.number, 303);
+    expect(q.options.length, 4);
+    expect(q.correctKey, '2');
+    expect(q.imageRef, 'asset:images/q_303.webp');
     expect(q.licenseClasses, ['A1', 'A', 'B']);
   });
 
@@ -67,9 +79,9 @@ void main() {
     final a1 = await catalog.questionsForClass('A1');
     final b = await catalog.questionsForClass('B');
     expect(a1.every((q) => q.licenseClasses.contains('A1')), isTrue);
-    // giống API: GET /questions?licenseClass=A1 trả 52 câu
-    expect(a1.length, 52);
-    expect(b.length, greaterThan(0));
+    // hạng A1, A dùng 250 câu chọn từ bộ 600 câu (Công văn 2262)
+    expect(a1.length, 250);
+    expect(b.length, 600);
   });
 
   test('sinh được đề thi A1 từ dữ liệu trong máy', () async {
@@ -80,9 +92,34 @@ void main() {
     final exam = generateExam(questions, a1.config, 'A1', seededRandom(1));
 
     expect(exam.questions.length, a1.config.totalQuestions); // 25 câu
-    expect(
-      exam.questions.where((q) => q.isCritical).length,
-      greaterThanOrEqualTo(1),
-    );
+    // đúng 1 câu điểm liệt của hạng A1
+    expect(exam.questions.where((q) => q.isCriticalFor('A1')).length, 1);
+  });
+
+  test('điểm liệt theo hạng: A1 có 20 câu, B có 60 câu', () async {
+    await sync.ensureBundledCatalog();
+
+    final a1 = await catalog.questionsForClass('A1');
+    final b = await catalog.questionsForClass('B');
+    expect(a1.where((q) => q.isCriticalFor('A1')).length, 20);
+    expect(b.where((q) => q.isCriticalFor('B')).length, 60);
+
+    // câu 87 là điểm liệt với hạng B nhưng là câu thường với hạng A1
+    final q87 = a1.firstWhere((q) => q.number == 87);
+    expect(q87.isCriticalFor('B'), isTrue);
+    expect(q87.isCriticalFor('A1'), isFalse);
+  });
+
+  test('đề A1 không bao giờ lấy câu chỉ là điểm liệt của hạng B', () async {
+    await sync.ensureBundledCatalog();
+
+    final a1 = (await catalog.licenseClass('A1'))!;
+    final questions = await catalog.questionsForClass('A1');
+    for (var seed = 1; seed <= 30; seed++) {
+      final exam = generateExam(questions, a1.config, 'A1', seededRandom(seed));
+      final critical = exam.questions.where((q) => q.isCriticalFor('A1'));
+      expect(critical.length, 1);
+      expect(exam.slotOf[critical.first.number], 1); // nằm ở slot điểm liệt
+    }
   });
 }

@@ -55,13 +55,20 @@ void main() {
       final codes = signs.map((s) => s.code).toList();
       expect(codes, isNotEmpty);
       expect(codes, [...codes]..sort());
-      expect(signs.every((s) => s.localImagePath != null), isTrue);
+      // chỉ biển W.247 không có ảnh (văn bản gốc thiếu hình bên trong)
+      expect(
+        signs.where((s) => s.localImagePath == null).map((s) => s.code),
+        ['W.247'],
+      );
 
       final penalties = await CatalogRepository(db).penalties();
       final redLight = penalties.where(
-        (p) => matchesSearch(p.searchText, 'den do'),
+        (p) => matchesSearch(
+          p.searchText,
+          'khong chap hanh hieu lenh cua den tin hieu giao thong',
+        ),
       );
-      expect(redLight.map((p) => p.vehicleType), ['MOTORBIKE', 'CAR']);
+      expect(redLight.map((p) => p.vehicleType).toSet(), {'MOTORBIKE', 'CAR'});
     });
 
     test('đánh dấu và bỏ đánh dấu biển đã nhớ', () async {

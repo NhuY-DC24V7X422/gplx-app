@@ -24,7 +24,11 @@ class Questions extends Table {
   // lưu dạng ',A1,A,B,' để lọc bằng LIKE '%,A1,%'
   // (có dấu phẩy 2 đầu để 'A' không khớp nhầm với 'A1')
   TextColumn get licenseClasses => text()();
-  BoolColumn get isCritical => boolean()();
+  BoolColumn get isCritical => boolean()(); // điểm liệt với ít nhất 1 hạng
+
+  // những hạng mà câu này là điểm liệt, lưu dạng ',A1,A,B,' giống licenseClasses
+  // (hạng A1, A chỉ có 20 câu điểm liệt, hạng B có 60 câu)
+  TextColumn get criticalClasses => text().withDefault(const Constant(''))();
   TextColumn get status => text()();
   IntColumn get version => integer()();
   DateTimeColumn get answerChangedAt => dateTime().nullable()();
@@ -223,7 +227,7 @@ class AppDatabase extends _$AppDatabase {
 
   // Tăng số này khi đổi cấu trúc bảng (và viết thêm migration)
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -243,6 +247,17 @@ class AppDatabase extends _$AppDatabase {
       await customStatement(
         'CREATE INDEX IF NOT EXISTS idx_attempts_class ON exam_attempts (license_class, submitted_at)',
       );
+    },
+    onUpgrade: (m, from, to) async {
+      // bản 1 -> 2: thêm cột criticalClasses.
+      // Câu điểm liệt cũ thì tạm tính là điểm liệt cho mọi hạng của câu,
+      // lần tải dữ liệu mới sẽ ghi lại đúng theo từng hạng.
+      if (from < 2) {
+        await m.addColumn(questions, questions.criticalClasses);
+        await customStatement(
+          'UPDATE questions SET critical_classes = license_classes WHERE is_critical = 1',
+        );
+      }
     },
   );
 

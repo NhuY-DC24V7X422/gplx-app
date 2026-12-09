@@ -197,7 +197,7 @@ class _ExamRunScreenState extends ConsumerState<ExamRunScreen> {
             children: [
               Chip(label: Text('Câu ${_index + 1}/${questions.length}')),
               const SizedBox(width: 8),
-              if (question.isCritical)
+              if (question.isCriticalFor(_session!.licenseClass))
                 const Chip(
                   avatar: Icon(
                     Icons.warning_amber_rounded,

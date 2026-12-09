@@ -75,7 +75,7 @@ class CatalogRepository {
                     normalizeVi(q['content'] as String),
                 imageUrl: Value(bundled ? null : q['imageUrl'] as String?),
                 imageHash: Value(q['imageHash'] as String?),
-                localImagePath: Value(_bundledImage(q['imageUrl'], bundled)),
+                localImagePath: _localImage(q['imageUrl'], bundled),
                 optionsJson: jsonEncode(q['options']),
                 correctKey: q['correctKey'] as String,
                 explanation: Value(q['explanation'] as String?),
@@ -83,6 +83,10 @@ class CatalogRepository {
                 categoryCode: q['categoryCode'] as String,
                 licenseClasses: ',${(q['licenseClasses'] as List).join(',')},',
                 isCritical: q['isCritical'] as bool,
+                // gói cũ chưa có criticalClasses: câu điểm liệt thì tính cho mọi hạng của câu
+                criticalClasses: Value(
+                  ',${((q['criticalClasses'] ?? (q['isCritical'] == true ? q['licenseClasses'] : const [])) as List).join(',')},',
+                ),
                 status: q['status'] as String,
                 version: q['version'] as int,
                 answerChangedAt: Value(answerChangedAt),
@@ -109,7 +113,7 @@ class CatalogRepository {
                 description: s['description'] as String,
                 imageUrl: Value(bundled ? null : s['imageUrl'] as String?),
                 imageHash: Value(s['imageHash'] as String?),
-                localImagePath: Value(_bundledImage(s['imageUrl'], bundled)),
+                localImagePath: _localImage(s['imageUrl'], bundled),
                 searchText:
                     (s['searchText'] as String?) ??
                     normalizeVi('${s['code']} ${s['name']}'),
@@ -153,11 +157,13 @@ class CatalogRepository {
     });
   }
 
-  // Ảnh trong gói đóng kèm: 'images/q_32.png' -> 'asset:images/q_32.png'
-  // (chữ "asset:" để màn hình biết đọc ảnh từ assets của app)
-  String? _bundledImage(dynamic url, bool bundled) {
-    if (url == null || !bundled) return null;
-    return 'asset:$url';
+  // Đường dẫn ảnh trong máy ("asset:" để màn hình biết đọc ảnh từ assets của app).
+  // Gói đóng kèm: ảnh nằm sẵn trong assets -> 'asset:images/q_301.webp'.
+  // Gói tải từ máy chủ: không có ảnh đi kèm nên giữ nguyên ảnh đang có
+  // (Value.absent = không ghi đè cột này), tránh câu đang có ảnh bị mất ảnh.
+  Value<String?> _localImage(dynamic url, bool bundled) {
+    if (!bundled) return const Value.absent();
+    return Value(url == null ? null : 'asset:$url');
   }
 
   // version dữ liệu đang có trong máy, 0 = chưa nạp gì

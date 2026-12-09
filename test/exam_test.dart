@@ -62,7 +62,7 @@ void main() {
     expect(s.deadlineAt.difference(s.startedAt), const Duration(minutes: 19));
 
     final questions = await catalog.questionsByIds(s.questionIds);
-    expect(questions.where((q) => q.isCritical).length, 1);
+    expect(questions.where((q) => q.isCriticalFor('A1')).length, 1);
   });
 
   test('đề hạng B có 30 câu, cần đúng 27', () async {
@@ -107,7 +107,7 @@ void main() {
   test('sai câu điểm liệt thì trượt dù đúng 24/25', () async {
     final s = await exam.start(licenseClass: 'A1', mode: examModeMock);
     final questions = await catalog.questionsByIds(s!.questionIds);
-    final critical = questions.firstWhere((q) => q.isCritical);
+    final critical = questions.firstWhere((q) => q.isCriticalFor('A1'));
     await answerAll(s, wrongIds: {critical.id});
 
     final attempt = await exam.attempt((await exam.submit(s.id))!);
@@ -120,7 +120,7 @@ void main() {
     final s = await exam.start(licenseClass: 'A1', mode: examModeMock);
     final questions = await catalog.questionsByIds(s!.questionIds);
     final normalIds = questions
-        .where((q) => !q.isCritical)
+        .where((q) => !q.isCriticalFor('A1'))
         .take(5)
         .map((q) => q.id)
         .toSet();

@@ -23,7 +23,7 @@ void main() {
     db = AppDatabase(NativeDatabase.memory());
     catalog = CatalogRepository(db);
     progress = ProgressRepository(db);
-    await SyncService(catalog: catalog).ensureBundledCatalog(); // version 1
+    await SyncService(catalog: catalog).ensureBundledCatalog(); // version 3
   });
 
   tearDown(() => db.close());
@@ -88,14 +88,14 @@ void main() {
       'licenseClasses': ['A1'],
       'isCritical': q.isCritical,
       'status': 'published',
-      'version': 2,
+      'version': 4,
       'answerChangedAt': DateTime.now().toUtc().toIso8601String(),
     };
   }
 
   test('máy chủ cùng phiên bản thì không tải gói', () async {
     final calls = <String>[];
-    final n = await fakeServer(1, [], calls).checkForUpdate();
+    final n = await fakeServer(3, [], calls).checkForUpdate();
     expect(n, 0);
     expect(calls.length, 1); // chỉ gọi manifest
   });
@@ -103,22 +103,61 @@ void main() {
   test('máy chủ mới hơn thì tải phần thay đổi và cập nhật câu hỏi', () async {
     final calls = <String>[];
     final edited = await editedQuestion();
-    final n = await fakeServer(2, [edited], calls).checkForUpdate();
+    final n = await fakeServer(4, [edited], calls).checkForUpdate();
 
     expect(n, 1);
-    expect(calls.last, contains('sinceVersion=1'));
-    expect(await catalog.catalogVersion(), 2);
+    expect(calls.last, contains('sinceVersion=3'));
+    expect(await catalog.catalogVersion(), 4);
     final q = await catalog.questionById(edited['id'] as String);
     expect(q!.content, 'Nội dung đã sửa');
     expect(q.correctKey, edited['correctKey']);
+  });
+
+  test('máy chủ cũ chưa gửi criticalClasses: câu điểm liệt tính cho mọi hạng của câu', () async {
+    final calls = <String>[];
+    final edited = await editedQuestion();
+    edited['isCritical'] = true; // gói không có trường criticalClasses
+    await fakeServer(4, [edited], calls).checkForUpdate();
+
+    final q = await catalog.questionById(edited['id'] as String);
+    expect(q!.criticalClasses, ['A1']);
+    expect(q.isCriticalFor('A1'), isTrue);
+  });
+
+  test('tải dữ liệu từ máy chủ không làm mất ảnh có sẵn của câu', () async {
+    final calls = <String>[];
+    // câu 303 có ảnh trong gói đóng kèm
+    final q = await catalog.questionById('00000000000000000000012f');
+    final edited = {
+      'id': q!.id,
+      'number': q.number,
+      'content': 'Nội dung đã sửa',
+      'imageUrl': 'images/q_303.webp',
+      'options': q.options.map((o) => {'key': o.key, 'text': o.text}).toList(),
+      'correctKey': q.correctKey,
+      'explanation': null,
+      'legalRef': null,
+      'categoryCode': q.categoryCode,
+      'licenseClasses': q.licenseClasses,
+      'isCritical': false,
+      'criticalClasses': <String>[],
+      'status': 'active',
+      'version': 4,
+      'answerChangedAt': null,
+    };
+    await fakeServer(4, [edited], calls).checkForUpdate();
+
+    final after = await catalog.questionById(q.id);
+    expect(after!.content, 'Nội dung đã sửa');
+    expect(after.imageRef, 'asset:images/q_303.webp');
   });
 
   test('chỉ sửa biển báo cũng tính là có dữ liệu mới', () async {
     final calls = <String>[];
     final before = await catalog.trafficSigns();
     // trang quản trị ẩn 1 biển báo
-    final hidden = {'id': before.first.id, 'status': 'hidden', 'version': 2};
-    final n = await fakeServer(2, [], calls, signs: [hidden]).checkForUpdate();
+    final hidden = {'id': before.first.id, 'status': 'hidden', 'version': 4};
+    final n = await fakeServer(4, [], calls, signs: [hidden]).checkForUpdate();
 
     expect(n, 1);
     expect((await catalog.trafficSigns()).length, before.length - 1);

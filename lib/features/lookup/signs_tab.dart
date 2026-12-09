@@ -150,9 +150,14 @@ class _SignCard extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text(
-                    sign.code,
-                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  // mã dài (vd W.207(a,b,c,...)) thì cắt bớt, không bị tràn thẻ
+                  Flexible(
+                    child: Text(
+                      sign.code,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
                   ),
                   if (remembered) ...[
                     const SizedBox(width: 4),

@@ -225,7 +225,7 @@ class _QuestionHeader extends ConsumerWidget {
       children: [
         Chip(label: Text('Câu ${question.number}')),
         const SizedBox(width: 8),
-        if (question.isCritical)
+        if (question.isCriticalFor(ref.watch(licenseClassProvider)))
           const Chip(
             avatar: Icon(
               Icons.warning_amber_rounded,

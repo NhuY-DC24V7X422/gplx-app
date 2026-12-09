@@ -311,7 +311,8 @@ class ExamRepository {
           options: q.options,
           correctKey: q.correctKey,
           selectedKey: s.answers[q.id],
-          isCritical: q.isCritical,
+          // điểm liệt tính theo hạng của bài thi
+          isCritical: q.isCriticalFor(s.licenseClass),
           explanation: q.explanation,
         ),
     ];

@@ -65,7 +65,7 @@ class StudyScreen extends ConsumerWidget {
 
     final criticalIds = [
       for (final q in questions)
-        if (q.isCritical) q.id,
+        if (q.isCriticalFor(licenseClass)) q.id,
     ];
 
     return Scaffold(

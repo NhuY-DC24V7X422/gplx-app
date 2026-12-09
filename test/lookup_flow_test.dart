@@ -70,7 +70,7 @@ void main() {
     expect(find.text('P.101'), findsOneWidget);
     expect(find.text('I.401'), findsNothing);
 
-    await tester.enterText(find.byType(TextField), 'khong co bien nay');
+    await tester.enterText(find.byType(TextField), 'xyz khong ton tai');
     await tester.pump();
     expect(find.text('Không tìm thấy biển báo'), findsOneWidget);
 
@@ -84,7 +84,8 @@ void main() {
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
 
-    // 3. Mức phạt: tìm "den do", lọc ô tô
+    // 3. Mức phạt: tìm lỗi vượt đèn đỏ (gõ không dấu), lọc ô tô
+    const redLight = 'Không chấp hành hiệu lệnh của đèn tín hiệu giao thông';
     await tester.tap(find.text('Mức phạt'));
     await tester.pumpAndSettle();
     await pumpUntilFound(
@@ -92,9 +93,9 @@ void main() {
       'Thông tin chỉ để tham khảo, '
       'hãy đối chiếu với văn bản pháp luật khi cần.',
     );
-    await tester.enterText(find.byType(TextField), 'den do');
+    await tester.enterText(find.byType(TextField), 'hieu lenh cua den tin hieu');
     await tester.pump();
-    expect(find.textContaining('vượt đèn đỏ'), findsNWidgets(2));
+    expect(find.text(redLight), findsNWidgets(2));
     await tester.tap(
       find.descendant(
         of: find.byType(SegmentedButton<String>),
@@ -102,7 +103,7 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(find.textContaining('vượt đèn đỏ'), findsOneWidget);
+    expect(find.text(redLight), findsOneWidget);
     expect(find.text('18.000.000 đ – 20.000.000 đ'), findsOneWidget);
 
     // 4. Quay lại Biển báo: vẫn còn chữ đang tìm. Mở thẻ ghi nhớ.

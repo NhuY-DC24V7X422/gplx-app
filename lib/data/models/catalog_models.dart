@@ -47,6 +47,7 @@ class QuestionItem implements GenQuestion {
     required this.categoryCode,
     required this.licenseClasses,
     required this.isCritical,
+    required this.criticalClasses,
     required this.status,
     required this.version,
     required this.answerChangedAt,
@@ -66,11 +67,17 @@ class QuestionItem implements GenQuestion {
   @override
   final List<String> licenseClasses;
   @override
-  final bool isCritical;
+  final bool isCritical; // điểm liệt với ít nhất 1 hạng
+  @override
+  final List<String> criticalClasses; // những hạng mà câu này là điểm liệt
   @override
   final String status;
   final int version;
   final DateTime? answerChangedAt;
+
+  // câu này có phải câu điểm liệt của hạng [licenseClass] không
+  bool isCriticalFor(String licenseClass) =>
+      criticalClasses.contains(licenseClass);
 
   // đổi 1 dòng trong bảng questions thành QuestionItem
   factory QuestionItem.fromRow(Question row) {
@@ -81,6 +88,11 @@ class QuestionItem implements GenQuestion {
         .toList();
     // ',A1,A,B,' -> ['A1', 'A', 'B']
     final classes = row.licenseClasses
+        .split(',')
+        .where((s) => s.isNotEmpty)
+        .toList();
+
+    final critical = row.criticalClasses
         .split(',')
         .where((s) => s.isNotEmpty)
         .toList();
@@ -97,6 +109,7 @@ class QuestionItem implements GenQuestion {
       categoryCode: row.categoryCode,
       licenseClasses: classes,
       isCritical: row.isCritical,
+      criticalClasses: critical,
       status: row.status,
       version: row.version,
       answerChangedAt: row.answerChangedAt,

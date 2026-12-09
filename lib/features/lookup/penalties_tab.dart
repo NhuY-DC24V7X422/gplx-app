@@ -63,20 +63,25 @@ class _PenaltiesTabState extends ConsumerState<PenaltiesTab>
                   title: 'Không tìm thấy mức phạt',
                   message: 'Thử từ khóa khác hoặc chọn "Tất cả".',
                 )
-              : ListView(
+              // danh sách dài (gần 200 mức phạt) -> builder chỉ vẽ phần đang thấy;
+              // dòng lưu ý để ở đầu cho dễ thấy
+              : ListView.builder(
                   padding: const EdgeInsets.all(12),
-                  children: [
-                    for (final penalty in shown) _PenaltyCard(penalty: penalty),
-                    const Padding(
-                      padding: EdgeInsets.all(8),
-                      child: Text(
-                        'Thông tin chỉ để tham khảo, '
-                        'hãy đối chiếu với văn bản pháp luật khi cần.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 12),
-                      ),
-                    ),
-                  ],
+                  itemCount: shown.length + 1,
+                  itemBuilder: (context, i) {
+                    if (i == 0) {
+                      return const Padding(
+                        padding: EdgeInsets.only(bottom: 8),
+                        child: Text(
+                          'Thông tin chỉ để tham khảo, '
+                          'hãy đối chiếu với văn bản pháp luật khi cần.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(fontSize: 12),
+                        ),
+                      );
+                    }
+                    return _PenaltyCard(penalty: shown[i - 1]);
+                  },
                 ),
         ),
       ],

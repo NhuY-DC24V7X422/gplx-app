@@ -44,6 +44,8 @@ class FakeQuestion implements GenQuestion {
   @override
   final List<String> licenseClasses;
   @override
+  List<String>? get criticalClasses => null;
+  @override
   String get status => 'active';
 }
 

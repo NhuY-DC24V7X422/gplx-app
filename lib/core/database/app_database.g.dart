@@ -163,6 +163,18 @@ class $QuestionsTable extends Questions
       'CHECK ("is_critical" IN (0, 1))',
     ),
   );
+  static const VerificationMeta _criticalClassesMeta = const VerificationMeta(
+    'criticalClasses',
+  );
+  @override
+  late final GeneratedColumn<String> criticalClasses = GeneratedColumn<String>(
+    'critical_classes',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
   static const VerificationMeta _statusMeta = const VerificationMeta('status');
   @override
   late final GeneratedColumn<String> status = GeneratedColumn<String>(
@@ -211,6 +223,7 @@ class $QuestionsTable extends Questions
     categoryCode,
     licenseClasses,
     isCritical,
+    criticalClasses,
     status,
     version,
     answerChangedAt,
@@ -341,6 +354,15 @@ class $QuestionsTable extends Questions
     } else if (isInserting) {
       context.missing(_isCriticalMeta);
     }
+    if (data.containsKey('critical_classes')) {
+      context.handle(
+        _criticalClassesMeta,
+        criticalClasses.isAcceptableOrUnknown(
+          data['critical_classes']!,
+          _criticalClassesMeta,
+        ),
+      );
+    }
     if (data.containsKey('status')) {
       context.handle(
         _statusMeta,
@@ -431,6 +453,10 @@ class $QuestionsTable extends Questions
         DriftSqlType.bool,
         data['${effectivePrefix}is_critical'],
       )!,
+      criticalClasses: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}critical_classes'],
+      )!,
       status: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}status'],
@@ -467,6 +493,7 @@ class Question extends DataClass implements Insertable<Question> {
   final String categoryCode;
   final String licenseClasses;
   final bool isCritical;
+  final String criticalClasses;
   final String status;
   final int version;
   final DateTime? answerChangedAt;
@@ -485,6 +512,7 @@ class Question extends DataClass implements Insertable<Question> {
     required this.categoryCode,
     required this.licenseClasses,
     required this.isCritical,
+    required this.criticalClasses,
     required this.status,
     required this.version,
     this.answerChangedAt,
@@ -516,6 +544,7 @@ class Question extends DataClass implements Insertable<Question> {
     map['category_code'] = Variable<String>(categoryCode);
     map['license_classes'] = Variable<String>(licenseClasses);
     map['is_critical'] = Variable<bool>(isCritical);
+    map['critical_classes'] = Variable<String>(criticalClasses);
     map['status'] = Variable<String>(status);
     map['version'] = Variable<int>(version);
     if (!nullToAbsent || answerChangedAt != null) {
@@ -550,6 +579,7 @@ class Question extends DataClass implements Insertable<Question> {
       categoryCode: Value(categoryCode),
       licenseClasses: Value(licenseClasses),
       isCritical: Value(isCritical),
+      criticalClasses: Value(criticalClasses),
       status: Value(status),
       version: Value(version),
       answerChangedAt: answerChangedAt == null && nullToAbsent
@@ -578,6 +608,7 @@ class Question extends DataClass implements Insertable<Question> {
       categoryCode: serializer.fromJson<String>(json['categoryCode']),
       licenseClasses: serializer.fromJson<String>(json['licenseClasses']),
       isCritical: serializer.fromJson<bool>(json['isCritical']),
+      criticalClasses: serializer.fromJson<String>(json['criticalClasses']),
       status: serializer.fromJson<String>(json['status']),
       version: serializer.fromJson<int>(json['version']),
       answerChangedAt: serializer.fromJson<DateTime?>(json['answerChangedAt']),
@@ -601,6 +632,7 @@ class Question extends DataClass implements Insertable<Question> {
       'categoryCode': serializer.toJson<String>(categoryCode),
       'licenseClasses': serializer.toJson<String>(licenseClasses),
       'isCritical': serializer.toJson<bool>(isCritical),
+      'criticalClasses': serializer.toJson<String>(criticalClasses),
       'status': serializer.toJson<String>(status),
       'version': serializer.toJson<int>(version),
       'answerChangedAt': serializer.toJson<DateTime?>(answerChangedAt),
@@ -622,6 +654,7 @@ class Question extends DataClass implements Insertable<Question> {
     String? categoryCode,
     String? licenseClasses,
     bool? isCritical,
+    String? criticalClasses,
     String? status,
     int? version,
     Value<DateTime?> answerChangedAt = const Value.absent(),
@@ -642,6 +675,7 @@ class Question extends DataClass implements Insertable<Question> {
     categoryCode: categoryCode ?? this.categoryCode,
     licenseClasses: licenseClasses ?? this.licenseClasses,
     isCritical: isCritical ?? this.isCritical,
+    criticalClasses: criticalClasses ?? this.criticalClasses,
     status: status ?? this.status,
     version: version ?? this.version,
     answerChangedAt: answerChangedAt.present
@@ -680,6 +714,9 @@ class Question extends DataClass implements Insertable<Question> {
       isCritical: data.isCritical.present
           ? data.isCritical.value
           : this.isCritical,
+      criticalClasses: data.criticalClasses.present
+          ? data.criticalClasses.value
+          : this.criticalClasses,
       status: data.status.present ? data.status.value : this.status,
       version: data.version.present ? data.version.value : this.version,
       answerChangedAt: data.answerChangedAt.present
@@ -705,6 +742,7 @@ class Question extends DataClass implements Insertable<Question> {
           ..write('categoryCode: $categoryCode, ')
           ..write('licenseClasses: $licenseClasses, ')
           ..write('isCritical: $isCritical, ')
+          ..write('criticalClasses: $criticalClasses, ')
           ..write('status: $status, ')
           ..write('version: $version, ')
           ..write('answerChangedAt: $answerChangedAt')
@@ -728,6 +766,7 @@ class Question extends DataClass implements Insertable<Question> {
     categoryCode,
     licenseClasses,
     isCritical,
+    criticalClasses,
     status,
     version,
     answerChangedAt,
@@ -750,6 +789,7 @@ class Question extends DataClass implements Insertable<Question> {
           other.categoryCode == this.categoryCode &&
           other.licenseClasses == this.licenseClasses &&
           other.isCritical == this.isCritical &&
+          other.criticalClasses == this.criticalClasses &&
           other.status == this.status &&
           other.version == this.version &&
           other.answerChangedAt == this.answerChangedAt);
@@ -770,6 +810,7 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
   final Value<String> categoryCode;
   final Value<String> licenseClasses;
   final Value<bool> isCritical;
+  final Value<String> criticalClasses;
   final Value<String> status;
   final Value<int> version;
   final Value<DateTime?> answerChangedAt;
@@ -789,6 +830,7 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
     this.categoryCode = const Value.absent(),
     this.licenseClasses = const Value.absent(),
     this.isCritical = const Value.absent(),
+    this.criticalClasses = const Value.absent(),
     this.status = const Value.absent(),
     this.version = const Value.absent(),
     this.answerChangedAt = const Value.absent(),
@@ -809,6 +851,7 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
     required String categoryCode,
     required String licenseClasses,
     required bool isCritical,
+    this.criticalClasses = const Value.absent(),
     required String status,
     required int version,
     this.answerChangedAt = const Value.absent(),
@@ -839,6 +882,7 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
     Expression<String>? categoryCode,
     Expression<String>? licenseClasses,
     Expression<bool>? isCritical,
+    Expression<String>? criticalClasses,
     Expression<String>? status,
     Expression<int>? version,
     Expression<DateTime>? answerChangedAt,
@@ -859,6 +903,7 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
       if (categoryCode != null) 'category_code': categoryCode,
       if (licenseClasses != null) 'license_classes': licenseClasses,
       if (isCritical != null) 'is_critical': isCritical,
+      if (criticalClasses != null) 'critical_classes': criticalClasses,
       if (status != null) 'status': status,
       if (version != null) 'version': version,
       if (answerChangedAt != null) 'answer_changed_at': answerChangedAt,
@@ -881,6 +926,7 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
     Value<String>? categoryCode,
     Value<String>? licenseClasses,
     Value<bool>? isCritical,
+    Value<String>? criticalClasses,
     Value<String>? status,
     Value<int>? version,
     Value<DateTime?>? answerChangedAt,
@@ -901,6 +947,7 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
       categoryCode: categoryCode ?? this.categoryCode,
       licenseClasses: licenseClasses ?? this.licenseClasses,
       isCritical: isCritical ?? this.isCritical,
+      criticalClasses: criticalClasses ?? this.criticalClasses,
       status: status ?? this.status,
       version: version ?? this.version,
       answerChangedAt: answerChangedAt ?? this.answerChangedAt,
@@ -953,6 +1000,9 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
     if (isCritical.present) {
       map['is_critical'] = Variable<bool>(isCritical.value);
     }
+    if (criticalClasses.present) {
+      map['critical_classes'] = Variable<String>(criticalClasses.value);
+    }
     if (status.present) {
       map['status'] = Variable<String>(status.value);
     }
@@ -985,6 +1035,7 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
           ..write('categoryCode: $categoryCode, ')
           ..write('licenseClasses: $licenseClasses, ')
           ..write('isCritical: $isCritical, ')
+          ..write('criticalClasses: $criticalClasses, ')
           ..write('status: $status, ')
           ..write('version: $version, ')
           ..write('answerChangedAt: $answerChangedAt, ')
@@ -6564,6 +6615,7 @@ typedef $$QuestionsTableCreateCompanionBuilder = QuestionsCompanion Function({
   required String categoryCode,
   required String licenseClasses,
   required bool isCritical,
+  Value<String> criticalClasses,
   required String status,
   required int version,
   Value<DateTime?> answerChangedAt,
@@ -6584,6 +6636,7 @@ typedef $$QuestionsTableUpdateCompanionBuilder = QuestionsCompanion Function({
   Value<String> categoryCode,
   Value<String> licenseClasses,
   Value<bool> isCritical,
+  Value<String> criticalClasses,
   Value<String> status,
   Value<int> version,
   Value<DateTime?> answerChangedAt,
@@ -6666,6 +6719,11 @@ class $$QuestionsTableFilterComposer
 
   ColumnFilters<bool> get isCritical => $composableBuilder(
     column: $table.isCritical,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get criticalClasses => $composableBuilder(
+    column: $table.criticalClasses,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6764,6 +6822,11 @@ class $$QuestionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get criticalClasses => $composableBuilder(
+    column: $table.criticalClasses,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get status => $composableBuilder(
     column: $table.status,
     builder: (column) => ColumnOrderings(column),
@@ -6847,6 +6910,11 @@ class $$QuestionsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get criticalClasses => $composableBuilder(
+    column: $table.criticalClasses,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get status =>
       $composableBuilder(column: $table.status, builder: (column) => column);
 
@@ -6901,6 +6969,7 @@ class $$QuestionsTableTableManager
                 Value<String> categoryCode = const Value.absent(),
                 Value<String> licenseClasses = const Value.absent(),
                 Value<bool> isCritical = const Value.absent(),
+                Value<String> criticalClasses = const Value.absent(),
                 Value<String> status = const Value.absent(),
                 Value<int> version = const Value.absent(),
                 Value<DateTime?> answerChangedAt = const Value.absent(),
@@ -6920,6 +6989,7 @@ class $$QuestionsTableTableManager
                 categoryCode: categoryCode,
                 licenseClasses: licenseClasses,
                 isCritical: isCritical,
+                criticalClasses: criticalClasses,
                 status: status,
                 version: version,
                 answerChangedAt: answerChangedAt,
@@ -6941,6 +7011,7 @@ class $$QuestionsTableTableManager
                 required String categoryCode,
                 required String licenseClasses,
                 required bool isCritical,
+                Value<String> criticalClasses = const Value.absent(),
                 required String status,
                 required int version,
                 Value<DateTime?> answerChangedAt = const Value.absent(),
@@ -6960,6 +7031,7 @@ class $$QuestionsTableTableManager
                 categoryCode: categoryCode,
                 licenseClasses: licenseClasses,
                 isCritical: isCritical,
+                criticalClasses: criticalClasses,
                 status: status,
                 version: version,
                 answerChangedAt: answerChangedAt,

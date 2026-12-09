@@ -9,7 +9,15 @@ abstract class GenQuestion {
   String get categoryCode;
   List<String> get licenseClasses;
   bool get isCritical;
+  // những hạng mà câu này là điểm liệt; null thì dùng isCritical cho mọi hạng
+  List<String>? get criticalClasses;
   String get status;
+}
+
+// Câu này có phải câu điểm liệt của hạng đang thi không
+bool isCriticalFor(GenQuestion q, String licenseClass) {
+  final classes = q.criticalClasses;
+  return classes == null ? q.isCritical : classes.contains(licenseClass);
 }
 
 class GeneratedExam<Q extends GenQuestion> {
@@ -83,8 +91,9 @@ GeneratedExam<Q> generateExam<Q extends GenQuestion>(
 
     final candidates = eligible.where((q) {
       if (used.contains(q.number)) return false;
-      if (slot.critical) return q.isCritical;
-      return !q.isCritical && slot.categoryCodes.contains(q.categoryCode);
+      final critical = isCriticalFor(q, licenseClass);
+      if (slot.critical) return critical;
+      return !critical && slot.categoryCodes.contains(q.categoryCode);
     }).toList();
     final picked = _shuffle(candidates, random).take(slot.count).toList();
 
@@ -105,7 +114,9 @@ GeneratedExam<Q> generateExam<Q extends GenQuestion>(
   // slot nào thiếu câu thì lấy bù từ các câu thường còn lại
   if (missing > 0) {
     final rest = eligible
-        .where((q) => !used.contains(q.number) && !q.isCritical)
+        .where(
+          (q) => !used.contains(q.number) && !isCriticalFor(q, licenseClass),
+        )
         .toList();
     for (final q in _shuffle(rest, random).take(missing)) {
       used.add(q.number);

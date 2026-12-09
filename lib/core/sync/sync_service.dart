@@ -36,15 +36,18 @@ class SyncService {
   // vd http://10.0.2.2:3000/api/v1
   final String _baseUrl;
 
-  // Lần đầu mở app: nạp assets/catalog/catalog.json vào SQLite
-  // để học được ngay khi chưa có mạng.
-  // Trả về true nếu vừa nạp, false nếu máy đã có dữ liệu rồi.
+  // Nạp assets/catalog/catalog.json vào SQLite để học được ngay khi chưa có mạng.
+  // Nạp khi máy chưa có dữ liệu, hoặc dữ liệu trong máy cũ hơn gói đóng kèm
+  // (vd vừa cập nhật app lên bản có bộ câu hỏi mới, kèm ảnh mới).
+  // Trả về true nếu vừa nạp, false nếu máy đã có dữ liệu mới bằng hoặc hơn.
   Future<bool> ensureBundledCatalog() async {
-    if (await catalog.catalogVersion() > 0) return false;
+    final localVersion = await catalog.catalogVersion();
 
     final text = await _assets.loadString('assets/catalog/catalog.json');
     // compute: đọc JSON ở luồng khác cho giao diện khỏi bị khựng
     final bundle = await compute(_decodeJson, text);
+    if ((bundle['version'] as int) <= localVersion) return false;
+
     await catalog.importBundle(bundle, bundled: true);
     return true;
   }

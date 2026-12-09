@@ -117,7 +117,7 @@ void main() {
     // thì trượt vì thiếu điểm.
     expect(
       find.text(
-        first.isCritical
+        first.isCriticalFor('A1')
             ? 'Cần đúng ít nhất 21 câu để đậu.'
             : 'Bạn làm sai câu điểm liệt nên bị trượt.',
       ),

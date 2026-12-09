@@ -48,7 +48,7 @@ class QuestionListScreen extends ConsumerWidget {
       case QuestionListKind.critical:
         return [
           for (final q in all)
-            if (q.isCritical) q,
+            if (q.isCriticalFor(ref.watch(licenseClassProvider))) q,
         ];
       case QuestionListKind.wrongBook:
         final ids = (ref.watch(wrongBookIdsProvider).valueOrNull ?? []).toSet();
@@ -107,6 +107,7 @@ class QuestionListScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final allAsync = ref.watch(classQuestionsProvider);
+    final licenseClass = ref.watch(licenseClassProvider);
     final progress = ref.watch(progressMapProvider).valueOrNull ?? {};
 
     final all = allAsync.valueOrNull;
@@ -167,7 +168,7 @@ class QuestionListScreen extends ConsumerWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  trailing: q.isCritical
+                  trailing: q.isCriticalFor(licenseClass)
                       ? const Icon(
                           Icons.warning_amber_rounded,
                           color: criticalOrange,
