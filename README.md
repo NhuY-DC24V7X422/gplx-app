@@ -36,7 +36,7 @@ Không chạy API thì ứng dụng vẫn dùng bình thường bằng dữ li�
 ## Kiểm thử
 
 ```bash
-flutter test      # 117 ca trong 14 tệp
+flutter test      # 124 ca trong 14 tệp
 ```
 
 ## Cấu trúc

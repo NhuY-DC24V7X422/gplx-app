@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- cho phép dùng mạng để tải dữ liệu mới từ máy chủ -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <!-- nhắc học: cho phép hiện thông báo, đặt lại lịch nhắc sau khi khởi động lại máy -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
